@@ -70,7 +70,7 @@ select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--in
 <div id="play"><section>
  <div class="row" id="modes"><button data-g="line">En pantalla</button><button data-g="paper">Con hoja</button><button data-g="cards">Con cartas</button></div>
  <p id="how"></p>
- <label id="poolL">Canciones <select id="pool"><option value="seed">72 éxitos en español</option><option value="mine">Mis canciones</option></select></label>
+ <label id="poolL">Canciones <select id="pool"><option value="seed">72 éxitos en español</option><option value="s2000">72 desde 2000, español e inglés</option><option value="todo">Las dos listas juntas (144)</option><option value="mine">Mis canciones</option></select></label>
  <form id="setup" hidden><fieldset id="tk"><legend>¿Cómo queréis jugar?</legend><label><input type="radio" name="tok" value="1" checked> Con fichas</label><label><input type="radio" name="tok" value="0"> Sin fichas</label></fieldset>
   <label for="names">Equipos, separados por comas</label><input id="names" value="Equipo 1, Equipo 2">
   <label>Gana quien llegue a <select id="goal"><option>5</option><option selected>8</option><option>10</option></select> canciones</label>
@@ -91,7 +91,7 @@ select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--in
 </section></div>
 <div id="make" hidden>
 <section><h2>Añadir canciones</h2>
- <p><button id="seed" class="p">Cargar los 72 éxitos en español</button></p>
+ <p>Cargar una lista ya hecha:</p><div class="row" id="seeds" style="margin-bottom:12px"><button data-s="seed" class="p">72 éxitos en español</button><button data-s="s2000" class="p">72 desde 2000, español e inglés</button></div>
  <form id="sf" class="row"><input id="q" placeholder="Canción o artista" aria-label="Canción o artista"><button class="p">Buscar</button></form>
  <div id="res"></div>
  <details><summary>Pegar una lista entera</summary>
@@ -12592,6 +12592,79 @@ const SEED=[[1960, "Dúo Dinámico", "Quince años tiene mi amor"],
 [2021, "Chanel", "SloMo"],
 [2022, "Karol G", "Provenza"],
 [2022, "Bad Bunny", "Tití me preguntó"]].map(([y,a,t])=>({y,a,t}));
+const SEED2=[[2000, "La Oreja de Van Gogh", "La playa", "es"],
+[2000, "Coldplay", "Yellow", "en"],
+[2000, "Britney Spears", "Oops!... I Did It Again", "en"],
+[2001, "Shakira", "Suerte", "es"],
+[2001, "Manu Chao", "Me gustas tú", "es"],
+[2001, "Kylie Minogue", "Can't Get You Out of My Head", "en"],
+[2002, "Juanes", "A Dios le pido", "es"],
+[2002, "Eminem", "Lose Yourself", "en"],
+[2002, "Avril Lavigne", "Complicated", "en"],
+[2003, "Alejandro Sanz", "No es lo mismo", "es"],
+[2003, "La Oreja de Van Gogh", "Rosas", "es"],
+[2003, "Beyoncé", "Crazy in Love", "en"],
+[2003, "The White Stripes", "Seven Nation Army", "en"],
+[2003, "OutKast", "Hey Ya!", "en"],
+[2003, "The Killers", "Mr. Brightside", "en"],
+[2004, "Bebe", "Malo", "es"],
+[2004, "Green Day", "Boulevard of Broken Dreams", "en"],
+[2005, "Shakira", "La tortura", "es"],
+[2005, "Amaral", "Días de verano", "es"],
+[2005, "Melendi", "Caminando por la vida", "es"],
+[2005, "Madonna", "Hung Up", "en"],
+[2006, "La Quinta Estación", "Tu peor error", "es"],
+[2006, "Maná", "Labios compartidos", "es"],
+[2006, "Amy Winehouse", "Rehab", "en"],
+[2006, "Gnarls Barkley", "Crazy", "en"],
+[2007, "Juanes", "Me enamora", "es"],
+[2007, "Rihanna", "Umbrella", "en"],
+[2008, "Nena Daconte", "Tenía tanto que darte", "es"],
+[2008, "Amaral", "Kamikaze", "es"],
+[2008, "Coldplay", "Viva la Vida", "en"],
+[2008, "Lady Gaga", "Poker Face", "en"],
+[2009, "Macaco", "Moving", "es"],
+[2009, "The Black Eyed Peas", "I Gotta Feeling", "en"],
+[2010, "Don Omar", "Danza Kuduro", "es"],
+[2010, "Adele", "Rolling in the Deep", "en"],
+[2010, "Bruno Mars", "Just the Way You Are", "en"],
+[2011, "Gotye", "Somebody That I Used to Know", "en"],
+[2011, "Maroon 5", "Moves Like Jagger", "en"],
+[2011, "Avicii", "Levels", "en"],
+[2012, "Pablo Alborán", "Tanto", "es"],
+[2012, "Melendi", "Lágrimas desordenadas", "es"],
+[2012, "Imagine Dragons", "Radioactive", "en"],
+[2013, "Marc Anthony", "Vivir mi vida", "es"],
+[2013, "Pharrell Williams", "Happy", "en"],
+[2013, "Avicii", "Wake Me Up", "en"],
+[2014, "Mark Ronson", "Uptown Funk", "en"],
+[2014, "Taylor Swift", "Shake It Off", "en"],
+[2015, "Nicky Jam", "El perdón", "es"],
+[2015, "Álvaro Soler", "El mismo sol", "es"],
+[2015, "Adele", "Hello", "en"],
+[2016, "Carlos Vives", "La bicicleta", "es"],
+[2016, "Álvaro Soler", "Sofia", "es"],
+[2016, "Enrique Iglesias", "Duele el corazón", "es"],
+[2017, "J Balvin", "Mi gente", "es"],
+[2017, "Maluma", "Felices los 4", "es"],
+[2017, "Ed Sheeran", "Shape of You", "en"],
+[2017, "Camila Cabello", "Havana", "en"],
+[2018, "Aitana", "Teléfono", "es"],
+[2018, "Lady Gaga", "Shallow", "en"],
+[2019, "Rosalía", "Con altura", "es"],
+[2019, "Karol G", "Tusa", "es"],
+[2019, "Billie Eilish", "bad guy", "en"],
+[2019, "The Weeknd", "Blinding Lights", "en"],
+[2019, "Dua Lipa", "Don't Start Now", "en"],
+[2020, "Bad Bunny", "Yo perreo sola", "es"],
+[2020, "C. Tangana", "Tú me dejaste de querer", "es"],
+[2020, "Camilo", "Vida de rico", "es"],
+[2021, "Sebastián Yatra", "Tacones rojos", "es"],
+[2022, "Rosalía", "Despechá", "es"],
+[2022, "Bizarrap", "Quevedo: Bzrp Music Sessions, Vol. 52", "es"],
+[2022, "Harry Styles", "As It Was", "en"],
+[2023, "Miley Cyrus", "Flowers", "en"]].map(([y,a,t,l])=>({y,a,t,l}));
+const LISTS={seed:SEED,s2000:SEED2,todo:[...SEED,...SEED2]};
 let songs=clean(load('surco',[]));
 const keep=()=>save('surco',songs);
 
@@ -12629,10 +12702,10 @@ async function find(a,t){const A=na(a),T=norm(t);let best=null;
  return best?.x||null}
 const ids=load('surco-ids',{});
 async function resolve(s){if(s.id)return s.id;const k=s.a+'|'+s.t;if(ids[k])return ids[k];const x=await find(s.a,s.t);if(x){ids[k]=x.id;save('surco-ids',ids)}return x?.id||null}
-$('seed').addEventListener('click',async()=>{const b=$('seed');b.disabled=true;const miss=[];let i=0;
- for(const s of SEED){$('m').textContent=`Cargando ${++i} de ${SEED.length}…`;let id=null;try{id=await resolve(s)}catch{}
+$('seeds').addEventListener('click',async e=>{const LS=LISTS[e.target.dataset.s];if(!LS)return;const bs=[...$('seeds').children];bs.forEach(b=>b.disabled=true);const miss=[];let i=0;
+ for(const s of LS){$('m').textContent=`Cargando ${++i} de ${LS.length}…`;let id=null;try{id=await resolve(s)}catch{}
   if(!id)miss.push(`${s.a} - ${s.t}`);else if(!songs.some(x=>x.id===id)){songs.push({id,t:s.t,a:s.a,y:s.y,dz:null,done:true});keep()}await sleep(200)}
- draw();b.disabled=false;$('m').textContent='Listo.'+(miss.length?` No encontradas: ${miss.join('; ')}`:'')});
+ draw();bs.forEach(b=>b.disabled=false);$('m').textContent='Listo.'+(miss.length?` No encontradas: ${miss.join('; ')}`:'')});
 async function add(x){
  if(songs.some(s=>s.id===x.id))return false;
  const s={id:x.id,t:short(x.title),a:x.artist.name,y:null,dz:null,done:false};songs.push(s);keep();draw();
@@ -12723,7 +12796,8 @@ let round=0;const keepP=()=>save('surco-partida',P);
 const HOW={line:'Un solo móvil en el centro de la mesa. Suena una canción y el equipo elige en qué hueco de su línea temporal va.',
  paper:'Suena una canción para todos y cada equipo apunta sus respuestas. Puntos: año exacto 3, hasta 2 años de diferencia 2, hasta 5 años 1. Además, 1 por el artista y 1 por el título.',
  cards:'Escanea el QR de una carta impresa con Surco.'};
-const pool=()=>$('pool').value==='mine'?songs.filter(s=>s.y):SEED;
+const pool=()=>$('pool').value==='mine'?songs.filter(s=>s.y):LISTS[$('pool').value];
+$('pool').value=load('surco-lista','seed');if(!$('pool').value)$('pool').value='seed';$('pool').addEventListener('change',()=>save('surco-lista',$('pool').value));
 const key=s=>s.a+'|'+s.t;let used=new Set(load('surco-usadas',[]));
 function draw1(){const all=pool();let l=all.filter(s=>!used.has(key(s)));if(!l.length){all.forEach(s=>used.delete(key(s)));l=all}
  const s=l[Math.floor(Math.random()*l.length)];if(s){used.add(key(s));save('surco-usadas',[...used])}return s}
@@ -12773,7 +12847,7 @@ function duel(){const T=P.teams[P.turn],v=viewer(),V=P.teams[v],ph=P.win?'fin':P
   return`<div class="${i===v?'t ':''}${L?'lead':''}">${L?CROWN:''}<b>${esc(t.n)}</b><span class="pts">${n}<small> de ${P.goal}<u> cartas</u></small></span><div class="mc" aria-hidden="true">${Array.from({length:P.goal},(_,k)=>`<i class="${k<n?'on':''}${up&&k===n-1?' up':''}"></i>`).join('')}</div>${tok()?`<span class="n">${t.f}<em> ${t.f===1?'ficha':'fichas'}</em></span><span class="co">${coins(t.f)}</span>`:''}</div>`}).join('');D.s.className=P.teams.length>2?'many':'';keepP()}
 async function load1(){ // busca una canción que se pueda reproducir
  for(let i=0;i<8;i++){const s=draw1();let id,d;try{id=await resolve(s);if(!id)continue;d=await dz('track/'+id)}catch(e){if(/conexi|responde/.test(e.message)){used.delete(key(s));throw e}continue}
-  if(d.preview)return{c:{id,y:s.y,t:s.t,a:s.a},src:d.preview}}
+  if(d.preview)return{c:{id,y:s.y,t:s.t,a:s.a,l:s.l||'es'},src:d.preview}}
  throw Error('No encuentro canciones ahora mismo. Prueba otra vez.')}
 async function dplay(cost){if(busy)return;busy=true;note3='';const my=++tk;au.src=SIL;au.play().catch(()=>{});duel();
  try{const r=await load1();if(my!==tk)return;if(cost)P.teams[P.turn].f--;Object.assign(P,{c:r.c,k:null,bets:{},said:'',got:null,res:'',ph:'suena'});au.src=r.src;au.play().catch(()=>{note3='Toca «Escuchar» para oírla.';duel()})}
@@ -12786,7 +12860,7 @@ function solve(){const T=P.teams[P.turn],y=P.c.y,ok=fits(T.tl,P.k,y);let w=null;
  else if(w!==null){put(P.teams[w],P.c);P.res=`¡${P.teams[w].n} acierta su apuesta y roba la carta!`}
  else P.res='La carta se descarta.';
  P.ok=ok;P.rival=tok();P.ph='solucion';P.got=tok()&&ok?null:false;win();beep(ok)}
-function listen(){if(rec)return;au.pause();const r=rec=new SR();r.lang='es-ES';r.interimResults=false;r.maxAlternatives=1;note3='';
+function listen(){if(rec)return;au.pause();const r=rec=new SR();r.lang=P.c?.l==='en'?'en-US':'es-ES';r.interimResults=false;r.maxAlternatives=1;note3='';
  r.onresult=e=>{P.said=e.results[0][0].transcript};
  r.onerror=e=>{note3=e.error==='not-allowed'||e.error==='service-not-allowed'?'El navegador no tiene permiso para usar el micrófono.':'No se ha entendido. Probad otra vez o decidlo al otro equipo.'};
  r.onend=()=>{if(rec===r){rec=null;if(!$('duel').hidden)duel()}};
