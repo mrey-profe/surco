@@ -13,7 +13,7 @@ h1{font-size:34px;line-height:1;margin:0;font-weight:900}h2{font-size:22px;margi
 button,input,textarea,.btn{font:inherit;border-radius:10px;min-height:46px;padding:9px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
 button{font-weight:700;cursor:pointer}button.p{background:var(--ink);color:#fff}button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-input,textarea{width:100%}textarea{min-height:110px}
+input,textarea{width:100%}input[type=checkbox]{width:24px;min-height:24px;vertical-align:middle;accent-color:var(--ink)}textarea{min-height:110px}
 section{background:var(--card);border-radius:16px;padding:16px;margin:0 0 16px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>input{flex:1 1 200px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #ddd}
@@ -27,12 +27,19 @@ video{width:100%;max-width:420px;border-radius:14px;background:#000}
 progress{width:100%;max-width:420px;accent-color:var(--hot)}
 select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:6px 10px}
 #modes button{flex:1 1 auto}#stage{margin-top:12px}
-#tl{text-align:left;margin:12px 0}#tl .k{display:flex;gap:12px;align-items:center;border-radius:12px;padding:8px 12px;margin:6px 0}#tl .k strong{font-size:26px}
-#tl .gap{width:100%;border-style:dashed;background:#fff7d6}#tl .sc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
+#duel{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));transition:transform .5s}
+#duel.flip{transform:rotate(180deg)}
+#dh{display:flex;justify-content:space-between;align-items:center;gap:8px}#dh h2{font-size:26px;margin:0;line-height:1.1;overflow-wrap:anywhere}#dh button{min-height:40px;padding:4px 12px;font-size:15px}
+#dt{margin:6px 0;font-size:17px}#dt strong{font-size:44px;line-height:1.05;display:block}
+#dl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:16px;padding:8px 10px}
+#dl .k{display:flex;gap:12px;align-items:center;border-radius:12px;padding:6px 12px;margin:5px 0;line-height:1.25}#dl .k strong{font-size:25px}
+#dl .gap{width:100%;border-style:dashed;background:#fff7d6;min-height:44px}#dl .gap.on{border-style:solid;background:var(--ink);color:#fff}#dl .gap.riv{border-style:solid;background:var(--hot);color:#fff}
+#db{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}#db button{flex:1 1 40%;min-height:50px;padding:6px 10px}#db .w{flex-basis:100%}
+#ds{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;font-size:15px}.f{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--hot);border:2px solid var(--ink);margin-right:2px;vertical-align:-1px}.f.o{background:transparent;opacity:.35}
 #print{display:none}
 @media print{
  @page{size:A4 portrait;margin:0}
- body{background:#fff}header,main{display:none!important}#print{display:block}
+ body{background:#fff}header,main,#duel{display:none!important}#print{display:block}
  .sheet{width:210mm;height:296mm;padding:18mm 7.5mm;display:grid;grid-template-columns:repeat(3,65mm);grid-template-rows:repeat(4,65mm);break-after:page;overflow:hidden}
  .sheet:last-child{break-after:auto}
  .c{width:65mm;height:65mm;border:.2mm dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm;overflow:hidden;color:#1d1633;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:11pt;line-height:1.2}
@@ -50,7 +57,10 @@ select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--in
  <label id="poolL">Canciones <select id="pool"><option value="seed">72 éxitos en español</option><option value="mine">Mis canciones</option></select></label>
  <form id="setup" hidden><label for="names">Equipos, separados por comas</label><input id="names" value="Equipo 1, Equipo 2">
   <label>Gana quien llegue a <select id="goal"><option>5</option><option selected>8</option><option>10</option></select> canciones</label>
-  <p><button class="p">Empezar partida</button></p></form>
+  <p><label><input type="checkbox" id="face" checked> Estamos uno enfrente del otro: girar la pantalla en cada turno</label></p>
+  <p><button class="p">Empezar partida</button></p>
+  <details><summary>Cómo van las fichas</summary><p style="text-align:left">Cada equipo empieza con 2 y puede tener hasta 5.<br><b>Ganar una:</b> en vuestro turno, decid artista y título. El otro equipo valida.<br><b>1 ficha:</b> pasar de canción.<br><b>1 ficha:</b> cuando el otro equipo ya ha colocado, apostar por otro hueco. Si ellos fallan y vosotros acertáis, la carta es vuestra.<br><b>3 fichas:</b> llevarse una carta sin adivinar, antes de escuchar. Gasta el turno.</p></details></form>
+  <p id="cont" hidden><button class="p">Seguir la partida</button></p>
  <div id="stage">
  <h2 id="pt">Escanea una carta</h2>
  <video id="vid" playsinline muted hidden></video>
@@ -59,7 +69,6 @@ select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--in
  <p class="msg" id="pm" role="status"></p>
  <div class="row" style="justify-content:center"><button id="again" hidden>Repetir</button><button id="show" hidden>Ver respuesta</button></div>
  <div id="ans" hidden></div>
- <div id="tl"></div>
  <div class="row" style="justify-content:center"><button id="sheet" hidden>Imprimir hojas</button><button id="reset" hidden>Partida nueva</button></div>
  </div>
 </section></div>
@@ -82,6 +91,7 @@ select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--in
  <input type="file" id="f" accept=".json,application/json" hidden>
  <p>A4, doble cara, «voltear por el borde largo», escala 100 %. Salen 12 cartas de 6,5 cm por hoja.</p></section>
 </div></main>
+<div id="duel" hidden><div id="dh"><h2></h2><button data-d="quit">Salir</button></div><div id="dt" role="status"></div><div id="dl"></div><div id="db"></div><div id="ds"></div></div>
 <div id="print"></div>
 <script>/* qrcode-generator 2.0.4, MIT, Kazuhiko Arase */
 //---------------------------------------------------------------------
@@ -12668,7 +12678,7 @@ const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;$('vid')
 async function start(c){const my=++tk;cur=c;stopCam();$('ans').hidden=true;$('again').hidden=$('show').hidden=true;if(game==='cards')$('pt').textContent='¿De qué año es?';$('pm').textContent='Cargando…';$('bar').value=0;setBig('wait','…');
  try{const d=await dz('track/'+c.id);if(my!==tk)return;cur={...c,t:c.t||short(d.title),a:c.a||d.artist.name};
   if(!d.preview)throw Error('Esta canción ya no tiene fragmento disponible en Deezer');
-  au.src=d.preview;$('again').hidden=false;$('show').hidden=game==='line';if(game==='line')drawLine();$('pm').textContent='';
+  au.src=d.preview;$('again').hidden=false;$('show').hidden=false;$('pm').textContent='';
   try{await au.play()}catch{if(my===tk)setBig('resume','Tocar')}}
  catch(e){if(my===tk){cur=null;$('pm').textContent=e.message;idle()}}}
 au.addEventListener('playing',()=>{if(cur&&mode!=='next')setBig('pause','Pausa')});
@@ -12691,9 +12701,9 @@ $('show').addEventListener('click',()=>{const s=songs.find(s=>s.id===cur.id);rev
 const reveal=y=>{$('ans').innerHTML=`<strong>${y}</strong>${esc(cur.t)}<br>${esc(cur.a)}`;$('ans').hidden=false};
 // ---- Partidas sin cartas: 'line' (línea temporal en pantalla) y 'paper' (apuntando en hoja)
 let game=load('surco-modo','line');if(!['line','paper','cards'].includes(game))game='line';
-let P=load('surco-partida',null);if(!P||!Array.isArray(P.teams)||!P.teams.length)P=null;
+let P=load('surco-partida',null);if(P?.v!==2||!Array.isArray(P.teams)||P.teams.length<2)P=null;
 let round=0;const keepP=()=>save('surco-partida',P);
-const HOW={line:'Suena una canción y el equipo toca el hueco de su línea temporal donde cree que va. Si acierta, se la queda.',
+const HOW={line:'Un solo móvil en el centro de la mesa. Suena una canción y el equipo elige en qué hueco de su línea temporal va.',
  paper:'Suena una canción para todos y cada equipo apunta sus respuestas. Puntos: año exacto 3, hasta 2 años de diferencia 2, hasta 5 años 1. Además, 1 por el artista y 1 por el título.',
  cards:'Escanea el QR de una carta impresa con Surco.'};
 const pool=()=>$('pool').value==='mine'?songs.filter(s=>s.y):SEED;
@@ -12702,32 +12712,100 @@ function draw1(){const all=pool();let l=all.filter(s=>!used.has(key(s)));if(!l.l
  const s=l[Math.floor(Math.random()*l.length)];if(s){used.add(key(s));save('surco-usadas',[...used])}return s}
 async function next(){if(!pool().length){$('pm').textContent='Primero añade canciones en «Crear cartas».';return}
  const my=++tk;cur=null;au.src=SIL;au.play().catch(()=>{});$('ans').hidden=$('again').hidden=$('show').hidden=true;$('pm').textContent='Buscando canción…';$('bar').value=0;setBig('wait','…');
- if(game==='line'){P.done=null;drawLine()}else $('pt').textContent=`Canción ${++round}`;
- for(let i=0;i<6;i++){const s=draw1();let id=null;try{id=await resolve(s)}catch(e){if(my!==tk)return;used.delete(key(s));if(game==='paper')round--;$('pm').textContent=e.message;idle();return}
+ $('pt').textContent=`Canción ${++round}`;
+ for(let i=0;i<6;i++){const s=draw1();let id=null;try{id=await resolve(s)}catch(e){if(my!==tk)return;used.delete(key(s));round--;$('pm').textContent=e.message;idle();return}
   if(my!==tk)return;if(id){start({id,y:s.y,t:s.t,a:s.a});return}}
- if(game==='paper')round--;$('pm').textContent='No encuentro canciones ahora mismo. Prueba otra vez.';idle()}
-function drawLine(){if(game!=='line'||!P){$('tl').innerHTML='';return}
- const T=P.teams[P.turn],play=cur&&!P.done&&!P.win;
- $('pt').textContent=P.win?`¡Gana ${P.win}!`:`Turno de ${T.n}`;
- const gap=i=>play?`<button class="gap" data-k="${i}">${T.tl.length?(i===0?'Antes':i===T.tl.length?'Después':'Entre estas dos'):'Aquí'}</button>`:'';
- $('tl').innerHTML=gap(0)+T.tl.map((c,i)=>`<div class="k" style="background:${tint(c.y)}"><strong>${c.y}</strong><span>${esc(c.t)}<br><small>${esc(c.a)}</small></span></div>`+gap(i+1)).join('')+
- `<div class="sc">${P.teams.map(t=>`<span>${esc(t.n)}: <b>${t.tl.length}</b> de ${P.goal}</span>`).join('')}</div>`}
-$('tl').addEventListener('click',e=>{const k=e.target.dataset.k;if(k===undefined||!cur||P.done)return;const T=P.teams[P.turn],i=+k,y=cur.y;
- const ok=(i===0||T.tl[i-1].y<=y)&&(i===T.tl.length||T.tl[i].y>=y);if(ok)T.tl.splice(i,0,{y,t:cur.t,a:cur.a});
- P.done=true;reveal(y);if(T.tl.length>=P.goal)P.win=T.n;drawLine();$('pm').textContent=ok?'¡Bien! Se la queda.':'No va ahí.';$('pt').textContent=P.win?`¡Gana ${P.win}!`:ok?'¡Correcto!':'Fallo';
- P.turn=P.win?P.turn:(P.turn+1)%P.teams.length;keepP();
- if(P.win)$('big').hidden=true;else setBig('next','Siguiente turno');$('pt').scrollIntoView({block:'start'})});
-$('setup').addEventListener('submit',e=>{e.preventDefault();const n=$('names').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);if(!n.length)return;
- if(!pool().length){$('how').textContent='Primero añade canciones en «Crear cartas».';return}
- P={teams:n.map(x=>{const s=draw1();return{n:x,tl:[{y:s.y,t:s.t,a:s.a}]}}),turn:0,goal:+$('goal').value,done:null,win:null};keepP();setGame('line')});
-$('reset').addEventListener('click',()=>{if(game==='line'){if(!P.win&&!confirm('¿Terminar esta partida?'))return;P=null;keepP()}round=0;setGame(game)});
+ round--;$('pm').textContent='No encuentro canciones ahora mismo. Prueba otra vez.';idle()}
+// ---- Duelo en pantalla. Fases: listo → suena → apuesta → solución
+// P: {teams:[{n,tl,f}],turn,goal,face,win,ph,c:canción,k:hueco,bets:{equipo:hueco},ask,said,got,res}
+const D={h:$('dh').querySelector('h2'),t:$('dt'),l:$('dl'),b:$('db'),s:$('ds')};
+const MAXF=5;let note3='',busy=false,rec=null;
+const fits=(tl,i,y)=>(i===0||tl[i-1].y<=y)&&(i===tl.length||tl[i].y>=y);
+const put=(T,c)=>{let i=T.tl.findIndex(x=>x.y>c.y);if(i<0)i=T.tl.length;T.tl.splice(i,0,{y:c.y,t:c.t,a:c.a})};
+const coins=n=>Array.from({length:MAXF},(_,i)=>`<i class="f${i<n?'':' o'}"></i>`).join('');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const other=()=>(P.turn+1)%P.teams.length;
+// Quién mira la pantalla: apuesta → quien puede apostar; solución sin validar → el rival
+const viewer=()=>P.win?P.teams.findIndex(t=>t.n===P.win):P.ph==='apuesta'?P.ask:P.ph==='solucion'&&P.got===null?other():P.turn;
+const playing=()=>!au.paused&&!au.ended;
+function B(list){D.b.innerHTML=list.filter(Boolean).map(([d,t,c,off])=>`<button data-d="${d}" class="${c||''}" ${off?'disabled':''}>${esc(t)}</button>`).join('')}
+function duel(){const T=P.teams[P.turn],v=viewer(),V=P.teams[v],ph=P.win?'fin':P.ph;
+ $('duel').classList.toggle('flip',!!P.face&&v%2===1);D.h.textContent=ph==='fin'?`¡Gana ${P.win}!`:V.n;
+ let msg='',gaps=false,pausa=[playing()?'pause':'playon',playing()?'Pausa':'Escuchar'];
+ if(ph==='listo'){msg='Os toca. ¿Listos para escuchar?';B([['play',busy?'Buscando canción…':'Tocar canción','p w',busy],['buy','Carta gratis (3 fichas)','',busy||T.f<3]])}
+ if(ph==='suena'){gaps=true;msg=P.said?`Ha entendido: «${esc(P.said)}»`:'Decid artista y título en voz alta y tocad el hueco donde va.';
+  B([pausa,['skip','Pasar (1 ficha)','',T.f<1||busy],SR&&['mic',rec?'Escuchando…':P.said?'Repetir por voz':'Decirlo por voz','',!!rec],['ok','Confirmar hueco','p'+(SR?'':' w'),P.k===null]])}
+ if(ph==='apuesta'){gaps=true;const mine=P.bets[P.ask];msg=`${esc(T.n)} ha elegido el hueco marcado en negro. ¿Apostáis 1 ficha a que va en otro?`;
+  B([pausa,['nobet','No apostar'],['bet','Apostar 1 ficha','p w',mine===undefined]])}
+ if(ph==='solucion'||ph==='fin'){msg=(P.c?`<strong>${P.c.y}</strong>${esc(P.c.t)} · ${esc(P.c.a)}<br>`:'')+`<b>${esc(P.res)}</b>`;
+  if(ph==='fin')B([['new','Partida nueva','p w']]);
+  else if(P.got===null){msg+=`<br>¿Ha dicho bien ${esc(T.n)} el artista y el título?${P.said?` El móvil entendió: «${esc(P.said)}»`:''}`;B([['yes','Sí, gana 1 ficha','p'],['no','No']])}
+  else B([['turn','Siguiente turno','p w']])}
+ if(note3)msg+=`<br><span class="warn">${esc(note3)}</span>`;D.t.innerHTML=msg;
+ const tl=ph==='fin'?V.tl:T.tl,taken=Object.entries(P.bets).filter(([i])=>+i!==P.ask).map(([,g])=>g);
+ const G=i=>{if(!gaps)return'';const sel=ph==='suena'?P.k===i:P.k===i,riv=ph==='apuesta'&&P.bets[P.ask]===i,no=ph==='apuesta'&&(sel||taken.includes(i));
+  const w=i===0?'Antes':i===tl.length?'Después':'Entre estas dos';
+  return`<button class="gap ${sel?'on':riv?'riv':''}" data-k="${i}" ${no?'disabled style="opacity:1"':''}>${sel?(ph==='suena'?'Aquí':esc('Hueco de '+T.n)):riv?'Vuestra apuesta':taken.includes(i)?'Ya apostado':w}</button>`};
+ const top=D.l.scrollTop;
+ D.l.innerHTML=(ph!=='fin'&&v!==P.turn?`<small>Línea de ${esc(T.n)}</small>`:'')+G(0)+tl.map((c,i)=>`<div class="k" style="background:${tint(c.y)}"><strong>${c.y}</strong><span>${esc(c.t)}<br><small>${esc(c.a)}</small></span></div>`+G(i+1)).join('');D.l.scrollTop=top;
+ D.s.innerHTML=P.teams.map(t=>`<span>${esc(t.n)}: <b>${t.tl.length}/${P.goal}</b> ${coins(t.f)}</span>`).join('');keepP()}
+async function load1(){ // busca una canción que se pueda reproducir
+ for(let i=0;i<8;i++){const s=draw1();let id,d;try{id=await resolve(s);if(!id)continue;d=await dz('track/'+id)}catch(e){if(/conexi|responde/.test(e.message)){used.delete(key(s));throw e}continue}
+  if(d.preview)return{c:{id,y:s.y,t:s.t,a:s.a},src:d.preview}}
+ throw Error('No encuentro canciones ahora mismo. Prueba otra vez.')}
+async function dplay(cost){if(busy)return;busy=true;note3='';const my=++tk;au.src=SIL;au.play().catch(()=>{});duel();
+ try{const r=await load1();if(my!==tk)return;if(cost)P.teams[P.turn].f--;Object.assign(P,{c:r.c,k:null,bets:{},said:'',got:null,res:'',ph:'suena'});au.src=r.src;au.play().catch(()=>{note3='Toca «Escuchar» para oírla.';duel()})}
+ catch(e){if(my===tk)note3=e.message}finally{if(my===tk){busy=false;duel()}}}
+const win=()=>{const t=P.teams.find(t=>t.tl.length>=P.goal);if(t)P.win=t.n};
+function askNext(from){for(let n=from;n<P.teams.length;n++){const i=(P.turn+n)%P.teams.length;if(P.teams[i].f>0&&P.teams[P.turn].tl.length+1>1+Object.keys(P.bets).length){P.ask=i;P.ph='apuesta';return}}solve()}
+function solve(){const T=P.teams[P.turn],y=P.c.y,ok=fits(T.tl,P.k,y);let w=null;
+ for(let n=1;n<P.teams.length;n++){const i=(P.turn+n)%P.teams.length;if(i in P.bets&&fits(T.tl,P.bets[i],y)){w=i;break}}
+ if(ok){put(T,P.c);P.res=`${T.n} acierta y se queda la carta.`}
+ else if(w!==null){put(P.teams[w],P.c);P.res=`${T.n} falla. ¡${P.teams[w].n} le roba la carta!`}
+ else P.res=`${T.n} falla. La carta se descarta.`;
+ P.ph='solucion';P.got=null;win()}
+function listen(){if(rec)return;au.pause();const r=rec=new SR();r.lang='es-ES';r.interimResults=false;r.maxAlternatives=1;note3='';
+ r.onresult=e=>{P.said=e.results[0][0].transcript};
+ r.onerror=e=>{note3=e.error==='not-allowed'||e.error==='service-not-allowed'?'El navegador no tiene permiso para usar el micrófono.':'No se ha entendido. Probad otra vez o decidlo al otro equipo.'};
+ r.onend=()=>{if(rec===r){rec=null;if(!$('duel').hidden)duel()}};
+ try{r.start()}catch{rec=null;note3='El reconocimiento de voz no funciona aquí.'}duel()}
+const mute=()=>{if(rec){const r=rec;rec=null;r.abort()}};
+$('duel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const T=P.teams[P.turn];
+ if(b.dataset.k!==undefined){const i=+b.dataset.k;if(P.ph==='suena')P.k=i;else if(P.ph==='apuesta')P.bets[P.ask]=i;duel();return}
+ const d=b.dataset.d;note3='';
+ if(d==='quit'){setGame('line',true);return}
+ if(d==='new'){P=null;keepP();setGame('line');return}
+ if(d==='pause'){au.pause();return}
+ if(d==='playon'){if(au.ended)au.currentTime=0;if(!au.src||au.src===SIL||!P.c)return;au.play().catch(()=>{note3='No se pudo reproducir.';duel()});return}
+ if(d==='play'){dplay(false);return}
+ if(d==='skip'){mute();dplay(true);return}
+ if(d==='mic'){listen();return}
+ if(d==='buy'&&T.f>=3){const s=draw1();T.f-=3;put(T,s);P.c={y:s.y,t:s.t,a:s.a};P.res=`${T.n} se lleva esta carta por 3 fichas.`;P.ph='solucion';P.got=false;P.said='';P.bets={};win()}
+ if(d==='ok'&&P.k!==null){mute();askNext(1)}
+ const nAsk=()=>((P.ask-P.turn+P.teams.length)%P.teams.length)+1;
+ if(d==='nobet'){delete P.bets[P.ask];askNext(nAsk())}
+ if(d==='bet'&&P.bets[P.ask]!==undefined){P.teams[P.ask].f--;askNext(nAsk())}
+ if(d==='yes'){P.got=true;if(T.f<MAXF){T.f++;P.res+=` ${T.n} gana 1 ficha.`}else P.res+=` ${T.n} ya tiene ${MAXF} fichas.`}
+ if(d==='no')P.got=false;
+ if(d==='turn'){au.pause();P.turn=other();Object.assign(P,{ph:'listo',c:null,k:null,bets:{},said:'',got:null,res:''})}
+ D.l.scrollTop=0;duel()});
+for(const ev of ['playing','pause','ended'])au.addEventListener(ev,()=>{if(!$('duel').hidden&&!busy&&P)duel()});
+async function enter(){$('duel').hidden=false;document.body.style.overflow='hidden';busy=false;note3='';duel();
+ if(P.c?.id&&(P.ph==='suena'||P.ph==='apuesta')){const my=tk;try{const d=await dz('track/'+P.c.id);if(my===tk&&d.preview)au.src=d.preview}catch{}}}
+$('cont').addEventListener('click',()=>{au.src=SIL;au.play().catch(()=>{});enter()});
+$('setup').addEventListener('submit',e=>{e.preventDefault();const n=$('names').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);if(n.length<2||new Set(n).size<n.length){$('how').textContent='Escribe al menos dos equipos con nombres distintos.';return}
+ if(pool().length<n.length+1){$('how').textContent='Primero añade canciones en «Crear cartas».';return}
+ if(P&&!P.win&&!confirm('Hay una partida a medias. ¿Empezar otra?'))return;
+ P={v:2,teams:n.map(x=>{const s=draw1();return{n:x,f:2,tl:[{y:s.y,t:s.t,a:s.a}]}}),turn:0,goal:+$('goal').value,face:$('face').checked,win:null,ph:'listo',c:null,k:null,bets:{},ask:0,said:'',got:null,res:''};enter()});
+$('reset').addEventListener('click',()=>{round=0;setGame(game)});
 const idle=()=>game==='cards'?setBig('scan','Escanear'):setBig('next','Tocar canción');
 function setGame(g){game=g;save('surco-modo',g);tk++;cur=null;stopCam();au.pause();
  for(const b of $('modes').children)b.className=b.dataset.g===g?'p':'';
- $('how').textContent=HOW[g];$('poolL').hidden=g==='cards';const set=g==='line'&&!P;$('setup').hidden=!set;$('stage').hidden=set;
- $('big').hidden=!!(g==='line'&&P?.win);$('ans').hidden=$('again').hidden=$('show').hidden=true;$('bar').value=0;$('pm').textContent='';
- $('sheet').hidden=g!=='paper';$('reset').hidden=g==='cards';if(P)P.done=null;
- $('pt').textContent=g==='paper'?'¿Listos?':'Escanea una carta';drawLine();idle()}
+ mute();$('duel').hidden=true;document.body.style.overflow='';const L=g==='line';
+ $('how').textContent=HOW[g];$('poolL').hidden=g==='cards';$('setup').hidden=!L;$('stage').hidden=L;$('cont').hidden=!(L&&P&&!P.win);
+ $('big').hidden=false;$('ans').hidden=$('again').hidden=$('show').hidden=true;$('bar').value=0;$('pm').textContent='';
+ $('sheet').hidden=$('reset').hidden=g!=='paper';
+ $('pt').textContent=g==='paper'?'¿Listos?':'Escanea una carta';idle()}
 $('modes').addEventListener('click',e=>{if(e.target.dataset.g)setGame(e.target.dataset.g)});
 $('sheet').addEventListener('click',()=>{const h=`<div class="hoja"><b>Surco</b> &nbsp; Equipo: ______________________________ &nbsp; Total: ________<br><small>Año exacto 3 · hasta 2 años 2 · hasta 5 años 1 · artista +1 · título +1</small><table><tr><th style="width:8mm"></th><th style="width:24mm">Nuestro año</th><th>Artista</th><th>Título</th><th style="width:22mm">Año real</th><th style="width:18mm">Puntos</th></tr>${Array.from({length:12},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table></div>`;
  $('print').innerHTML=h+h;window.print()});
