@@ -2,10 +2,11 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#dcd6f7">
 <title>Surco</title>
 <style>
 *{box-sizing:border-box;min-width:0}
-:root{--bg:#f4c534;--ink:#1d1633;--card:#fff;--hot:#d92f4b}
+:root{--bg:#dcd6f7;--ink:#3a2d6b;--card:#fff;--hot:#d6336c}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
 main,header{max-width:860px;margin:auto;padding:16px}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -29,12 +30,17 @@ progress{width:100%;max-width:420px;accent-color:var(--hot)}
 select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:6px 10px}
 #modes button{flex:1 1 auto}#stage{margin-top:12px}
 #duel{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));transition:transform .5s}
+#duel.good{background:#a9e8bf}#duel.badd{background:#f9b4b4}
+.v{display:block;border-radius:14px;color:#fff;font-size:26px;font-weight:900;padding:10px 14px;margin:6px 0;text-align:center;animation:pop .45s}.v.g{background:#157a3c}.v.r{background:#c01f2e}
+#dl .k.new{outline:4px solid #157a3c;outline-offset:-4px}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.v{animation:none}#duel{transition:none}}
 #duel.flip{transform:rotate(180deg)}
 #dh{display:flex;justify-content:space-between;align-items:center;gap:8px}#dh h2{font-size:26px;margin:0;line-height:1.1;overflow-wrap:anywhere}#dh button{min-height:40px;padding:4px 12px;font-size:15px}
 #dt{margin:6px 0;font-size:17px}#dt strong{font-size:44px;line-height:1.05;display:block}
 #dl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:16px;padding:8px 10px}
 #dl .k{display:flex;gap:12px;align-items:center;border-radius:12px;padding:6px 12px;margin:5px 0;line-height:1.25}#dl .k strong{font-size:25px}
-#dl .gap{width:100%;border-style:dashed;background:#fff7d6;min-height:44px}#dl .gap.on{border-style:solid;background:var(--ink);color:#fff}#dl .gap.riv{border-style:solid;background:var(--hot);color:#fff}
+#dl .gap{width:100%;border-style:dashed;background:#f6f3ff;min-height:44px}#dl .gap.on{border-style:solid;background:var(--ink);color:#fff}#dl .gap.riv{border-style:solid;background:var(--hot);color:#fff}
 #db{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}#db button{flex:1 1 40%;min-height:50px;padding:6px 10px}#db .w{flex-basis:100%}
 #ds{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;font-size:15px}.f{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--hot);border:2px solid var(--ink);margin-right:2px;vertical-align:-1px}.f.o{background:transparent;opacity:.35}
 #print{display:none}
@@ -12656,7 +12662,7 @@ const baseOk=()=>/^https:\/\/[^\s#]+$/.test($('base').value.trim());
 const chk=()=>{$('bw').textContent=baseOk()?'':'Sube antes esta página a tu web con https y escribe aquí su dirección: va dentro de cada QR.'};
 $('base').addEventListener('input',()=>{save('surco-base',$('base').value.trim());chk()});chk();
 const qr=t=>{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})};
-const tint=y=>`hsl(${(Math.floor(y/10)*67)%360} 85% 80%)`;
+const tint=y=>`hsl(${(Math.floor(y/10)*67)%360} 75% 88%)`;
 function build(){const ok=songs.filter(s=>s.y),b=$('base').value.trim();let h='';
  for(let i=0;i<ok.length;i+=12){const g=ok.slice(i,i+12);while(g.length<12)g.push(null);
   const bk=[];for(let r=0;r<12;r+=3)bk.push(g[r+2],g[r+1],g[r]);
@@ -12727,19 +12733,20 @@ const put=(T,c)=>{let i=T.tl.findIndex(x=>x.y>c.y);if(i<0)i=T.tl.length;T.tl.spl
 const coins=n=>Array.from({length:MAXF},(_,i)=>`<i class="f${i<n?'':' o'}"></i>`).join('');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const other=()=>(P.turn+1)%P.teams.length;
-// Quién mira la pantalla: apuesta → quien puede apostar; solución sin validar → el rival
-const viewer=()=>P.win?P.teams.findIndex(t=>t.n===P.win):P.ph==='apuesta'?P.ask:P.ph==='solucion'&&P.got===null?other():P.turn;
+// Quién mira la pantalla: apuesta → quien puede apostar; solución con fichas → el rival, que valida y juega después
+const viewer=()=>P.win?P.teams.findIndex(t=>t.n===P.win):P.ph==='apuesta'?P.ask:P.ph==='solucion'&&P.rival?other():P.turn;
 const playing=()=>!au.paused&&!au.ended;
 function B(list){D.b.innerHTML=list.filter(Boolean).map(([d,t,c,off])=>`<button data-d="${d}" class="${c||''}" ${off?'disabled':''}>${esc(t)}</button>`).join('')}
 function duel(){const T=P.teams[P.turn],v=viewer(),V=P.teams[v],ph=P.win?'fin':P.ph;
- $('duel').classList.toggle('flip',!!P.face&&v%2===1);D.h.textContent=ph==='fin'?`¡Gana ${P.win}!`:V.n;
+ if(ph!=='fin')$('duel').classList.toggle('flip',!!P.face&&v%2===1);D.h.textContent=ph==='fin'?`¡Gana ${P.win}!`:V.n;
+ const sol=ph==='solucion'||ph==='fin';$('duel').classList.toggle('good',sol&&!!P.ok);$('duel').classList.toggle('badd',sol&&!P.ok);
  let msg='',gaps=false,pausa=[playing()?'pause':'playon',playing()?'Pausa':'Escuchar'];
  if(ph==='listo'){msg='Os toca. ¿Listos para escuchar?';B([['play',busy?'Buscando canción…':'Tocar canción','p w',busy],tok()&&['buy','Carta gratis (3 fichas)','',busy||T.f<3]])}
  if(ph==='suena'){gaps=true;msg=P.said?`Ha entendido: «${esc(P.said)}»`:tok()?'Decid artista y título en voz alta y tocad el hueco donde va.':'Tocad el hueco donde creéis que va.';
   B([pausa,tok()&&['skip','Pasar (1 ficha)','',T.f<1||busy],tok()&&SR&&['mic',rec?'Escuchando…':P.said?'Repetir por voz':'Decirlo por voz','',!!rec],['ok','Confirmar hueco','p'+(tok()&&!SR?' w':''),P.k===null]])}
- if(ph==='apuesta'){gaps=true;const mine=P.bets[P.ask];msg=`${esc(T.n)} ha elegido el hueco marcado en negro. Tenéis <b>${nf(V.f)}</b>. ¿Apostáis 1 a que va en otro?`;
+ if(ph==='apuesta'){gaps=true;const mine=P.bets[P.ask];msg=`${esc(T.n)} ha elegido el hueco marcado en oscuro. Tenéis <b>${nf(V.f)}</b>. ¿Apostáis 1 a que va en otro?`;
   B([pausa,['nobet','No apostar'],['bet','Apostar 1 ficha','p w',mine===undefined||V.f<1]])}
- if(ph==='solucion'||ph==='fin'){msg=(P.c?`<strong>${P.c.y}</strong>${esc(P.c.t)} · ${esc(P.c.a)}<br>`:'')+`<b>${esc(P.res)}</b>`;
+ if(ph==='solucion'||ph==='fin'){msg=`<span class="v ${P.ok?'g':'r'}">${P.ok?'✓ ¡Correcto!':'✗ Fallo de '+esc(T.n)}</span>`+(P.c?`<strong>${P.c.y}</strong>${esc(P.c.t)} · ${esc(P.c.a)}<br>`:'')+`<b>${esc(P.res)}</b>`;
   if(ph==='fin')B([['new','Partida nueva','p w']]);
   else if(P.got===null){msg+=`<br>¿Ha dicho bien ${esc(T.n)} el artista y el título?${P.said?` El móvil entendió: «${esc(P.said)}»`:''}`;B([['yes','Sí, gana 1 ficha','p'],['no','No']])}
   else B([['turn','Siguiente turno','p w']])}
@@ -12749,7 +12756,7 @@ function duel(){const T=P.teams[P.turn],v=viewer(),V=P.teams[v],ph=P.win?'fin':P
   const w=i===0?'Antes':i===tl.length?'Después':'Entre estas dos';
   return`<button class="gap ${sel?'on':riv?'riv':''}" data-k="${i}" ${no?'disabled style="opacity:1"':''}>${sel?(ph==='suena'?'Aquí':esc('Hueco de '+T.n)):riv?'Vuestra apuesta':taken.includes(i)?'Ya apostado':w}</button>`};
  const top=D.l.scrollTop;
- D.l.innerHTML=(ph!=='fin'&&v!==P.turn?`<small>Línea de ${esc(T.n)}</small>`:'')+G(0)+tl.map((c,i)=>`<div class="k" style="background:${tint(c.y)}"><strong>${c.y}</strong><span>${esc(c.t)}<br><small>${esc(c.a)}</small></span></div>`+G(i+1)).join('');D.l.scrollTop=top;
+ D.l.innerHTML=(ph!=='fin'&&v!==P.turn?`<small>Línea de ${esc(T.n)}</small>`:'')+G(0)+tl.map((c,i)=>`<div class="k${sol&&P.c&&c.t===P.c.t&&c.a===P.c.a?' new':''}" style="background:${tint(c.y)}"><strong>${c.y}</strong><span>${esc(c.t)}<br><small>${esc(c.a)}</small></span></div>`+G(i+1)).join('');D.l.scrollTop=top;
  D.s.innerHTML=P.teams.map(t=>`<span>${esc(t.n)}: <b>${t.tl.length}/${P.goal}</b> ${tok()?coins(t.f):''}</span>`).join('');keepP()}
 async function load1(){ // busca una canción que se pueda reproducir
  for(let i=0;i<8;i++){const s=draw1();let id,d;try{id=await resolve(s);if(!id)continue;d=await dz('track/'+id)}catch(e){if(/conexi|responde/.test(e.message)){used.delete(key(s));throw e}continue}
@@ -12762,15 +12769,23 @@ const win=()=>{const t=P.teams.find(t=>t.tl.length>=P.goal);if(t)P.win=t.n};
 function askNext(from){if(tok())for(let n=from;n<P.teams.length;n++){const i=(P.turn+n)%P.teams.length;if(P.teams[i].f>0&&P.teams[P.turn].tl.length+1>1+Object.keys(P.bets).length){P.ask=i;P.ph='apuesta';return}}solve()}
 function solve(){const T=P.teams[P.turn],y=P.c.y,ok=fits(T.tl,P.k,y);let w=null;
  for(let n=1;n<P.teams.length;n++){const i=(P.turn+n)%P.teams.length;if(i in P.bets&&fits(T.tl,P.bets[i],y)){w=i;break}}
- if(ok){put(T,P.c);P.res=`${T.n} acierta y se queda la carta.`}
- else if(w!==null){put(P.teams[w],P.c);P.res=`${T.n} falla. ¡${P.teams[w].n} le roba la carta!`}
- else P.res=`${T.n} falla. La carta se descarta.`;
- P.ph='solucion';P.got=tok()?null:false;win()}
+ if(ok){put(T,P.c);P.res=`${T.n} se queda la carta.`}
+ else if(w!==null){put(P.teams[w],P.c);P.res=`¡${P.teams[w].n} acierta su apuesta y roba la carta!`}
+ else P.res='La carta se descarta.';
+ P.ok=ok;P.rival=tok();P.ph='solucion';P.got=tok()?null:false;win();beep(ok)}
 function listen(){if(rec)return;au.pause();const r=rec=new SR();r.lang='es-ES';r.interimResults=false;r.maxAlternatives=1;note3='';
  r.onresult=e=>{P.said=e.results[0][0].transcript};
  r.onerror=e=>{note3=e.error==='not-allowed'||e.error==='service-not-allowed'?'El navegador no tiene permiso para usar el micrófono.':'No se ha entendido. Probad otra vez o decidlo al otro equipo.'};
  r.onend=()=>{if(rec===r){rec=null;if(!$('duel').hidden)duel()}};
  try{r.start()}catch{rec=null;note3='El reconocimiento de voz no funciona aquí.'}duel()}
+// Sonidos hechos como WAV para que suenen también con el iPhone en silencio
+const wav=notes=>{const R=22050,n=Math.ceil(R*Math.max(...notes.map(x=>x[1]+x[2]))),b=new Uint8Array(44+n),d=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+ w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,R,true);d.setUint32(28,R,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
+ for(let i=0;i<n;i++){let v=0;for(const[f,t0,len,sq]of notes){const t=i/R-t0;if(t<0||t>len)continue;const e=Math.min(1,t*80)*Math.min(1,(len-t)*12),p=Math.sin(2*Math.PI*f*t);v+=e*(sq?(p>0?.35:-.35):p*.55+Math.sin(4*Math.PI*f*t)*.15)}b[44+i]=128+Math.max(-1,Math.min(1,v))*120}
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+const SND={ok:wav([[523,0,.16],[659,.13,.16],[784,.26,.16],[1047,.39,.45]]),ko:wav([[196,0,.28,1],[139,.3,.55,1]])},fx=new Audio();
+function beep(ok){const on=playing(),c=P.c;au.pause();fx.src=ok?SND.ok:SND.ko;fx.play().catch(()=>{});
+ if(on)setTimeout(()=>{if(P&&P.c===c&&P.ph==='solucion'&&!$('duel').hidden)au.play().catch(()=>{})},1200)}
 const mute=()=>{if(rec){const r=rec;rec=null;r.abort()}};
 $('duel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const T=P.teams[P.turn];
  if(b.dataset.k!==undefined){const i=+b.dataset.k;if(P.ph==='suena')P.k=i;else if(P.ph==='apuesta'&&P.teams[P.ask].f>0)P.bets[P.ask]=i;duel();return}
@@ -12782,7 +12797,7 @@ $('duel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  if(d==='play'){dplay(false);return}
  if(d==='skip'){if(!tok()||T.f<1)return;mute();dplay(true);return}
  if(d==='mic'){listen();return}
- if(d==='buy'&&tok()&&T.f>=3){const s=draw1();T.f-=3;put(T,s);P.c={y:s.y,t:s.t,a:s.a};P.res=`${T.n} se lleva esta carta por 3 fichas.`;P.ph='solucion';P.got=false;P.said='';P.bets={};win()}
+ if(d==='buy'&&tok()&&T.f>=3){const s=draw1();T.f-=3;put(T,s);P.c={y:s.y,t:s.t,a:s.a};P.res=`${T.n} se lleva esta carta por 3 fichas.`;P.ok=true;P.rival=false;P.ph='solucion';P.got=false;P.said='';P.bets={};win();beep(true)}
  if(d==='ok'&&P.k!==null){mute();askNext(1)}
  const nAsk=()=>((P.ask-P.turn+P.teams.length)%P.teams.length)+1;
  if(d==='nobet'){delete P.bets[P.ask];askNext(nAsk())}
