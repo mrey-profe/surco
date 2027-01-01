@@ -29,12 +29,13 @@ video{width:100%;max-width:420px;border-radius:14px;background:#000}
 progress{width:100%;max-width:420px;accent-color:var(--hot)}
 select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:6px 10px}
 #modes button{flex:1 1 auto}#stage{margin-top:12px}
-#duel{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));transition:transform .5s}
+#duel{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top),env(safe-area-inset-bottom)) 12px;transition:transform .5s}
 #duel.good{background:#a9e8bf}#duel.badd{background:#f9b4b4}
 .v{display:block;border-radius:14px;color:#fff;font-size:26px;font-weight:900;padding:10px 14px;margin:6px 0;text-align:center;animation:pop .45s}.v.g{background:#157a3c}.v.r{background:#c01f2e}
 #dl .k.new{outline:4px solid #157a3c;outline-offset:-4px}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.v{animation:none}#duel{transition:none}}
+#duel{box-shadow:0 0 0 100vmax var(--bg)}
 #duel.flip{transform:rotate(180deg)}
 #dh{display:flex;justify-content:space-between;align-items:center;gap:8px}#dh h2{font-size:26px;margin:0;line-height:1.1;overflow-wrap:anywhere}#dh button{min-height:40px;padding:4px 12px;font-size:15px}
 #dt{margin:6px 0;font-size:17px}#dt strong{font-size:44px;line-height:1.05;display:block}
@@ -42,7 +43,7 @@ select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--in
 #dl .k{display:flex;gap:12px;align-items:center;border-radius:12px;padding:6px 12px;margin:5px 0;line-height:1.25}#dl .k strong{font-size:25px}
 #dl .gap{width:100%;border-style:dashed;background:#f6f3ff;min-height:44px}#dl .gap.on{border-style:solid;background:var(--ink);color:#fff}#dl .gap.riv{border-style:solid;background:var(--hot);color:#fff}
 #db{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}#db button{flex:1 1 40%;min-height:50px;padding:6px 10px}#db .w{flex-basis:100%}
-#ds{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;font-size:15px}.f{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--hot);border:2px solid var(--ink);margin-right:2px;vertical-align:-1px}.f.o{background:transparent;opacity:.35}
+#ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:8px}#ds div{background:#fff;border:2px solid transparent;border-radius:12px;padding:5px 10px;line-height:1.3;font-size:15px}#ds .t{border-color:var(--ink)}#ds b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ds .n{display:block;font-size:18px;font-weight:800}.f{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--hot);border:2px solid var(--ink);margin-right:2px;vertical-align:-1px}.f.o{background:transparent;opacity:.35}
 #print{display:none}
 @media print{
  @page{size:A4 portrait;margin:0}
@@ -67,7 +68,7 @@ select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--in
   <label>Gana quien llegue a <select id="goal"><option>5</option><option selected>8</option><option>10</option></select> canciones</label>
   <p><label><input type="checkbox" id="face" checked> Estamos uno enfrente del otro: girar la pantalla en cada turno</label></p>
   <p><button class="p">Empezar partida</button></p>
-  <details id="tkh"><summary>Cómo van las fichas</summary><p style="text-align:left">Cada equipo empieza con 2 y puede tener hasta 5.<br><b>Ganar una:</b> en vuestro turno, decid artista y título. El otro equipo valida.<br><b>1 ficha:</b> pasar de canción.<br><b>1 ficha:</b> cuando el otro equipo ya ha colocado, apostar por otro hueco. Si ellos fallan y vosotros acertáis, la carta es vuestra.<br><b>3 fichas:</b> llevarse una carta sin adivinar, antes de escuchar. Gasta el turno.</p></details></form>
+  <details id="tkh"><summary>Cómo van las fichas</summary><p style="text-align:left">Cada equipo empieza con 2 y puede tener hasta 5.<br><b>Ganar una:</b> en vuestro turno, acertad el hueco y además el artista y el título. El otro equipo valida.<br><b>1 ficha:</b> pasar de canción.<br><b>1 ficha:</b> cuando el otro equipo ya ha colocado, apostar por otro hueco. Si ellos fallan y vosotros acertáis, la carta es vuestra.<br><b>3 fichas:</b> llevarse una carta sin adivinar, antes de escuchar. Gasta el turno.</p></details></form>
   <p id="cont" hidden><button class="p">Seguir la partida</button></p>
  <div id="stage">
  <h2 id="pt">Escanea una carta</h2>
@@ -99,7 +100,7 @@ select{font:inherit;min-height:46px;border-radius:10px;border:2px solid var(--in
  <input type="file" id="f" accept=".json,application/json" hidden>
  <p>A4, doble cara, «voltear por el borde largo», escala 100 %. Salen 12 cartas de 6,5 cm por hoja.</p></section>
 </div></main>
-<div id="duel" hidden><div id="dh"><h2></h2><button data-d="quit">Salir</button></div><div id="dt" role="status"></div><div id="dl"></div><div id="db"></div><div id="ds"></div></div>
+<div id="duel" hidden><div id="dh"><h2></h2><button data-d="quit">Salir</button></div><div id="ds"></div><div id="dt" role="status"></div><div id="dl"></div><div id="db"></div></div>
 <div id="print"></div>
 <script>/* qrcode-generator 2.0.4, MIT, Kazuhiko Arase */
 //---------------------------------------------------------------------
@@ -12757,7 +12758,7 @@ function duel(){const T=P.teams[P.turn],v=viewer(),V=P.teams[v],ph=P.win?'fin':P
   return`<button class="gap ${sel?'on':riv?'riv':''}" data-k="${i}" ${no?'disabled style="opacity:1"':''}>${sel?(ph==='suena'?'Aquí':esc('Hueco de '+T.n)):riv?'Vuestra apuesta':taken.includes(i)?'Ya apostado':w}</button>`};
  const top=D.l.scrollTop;
  D.l.innerHTML=(ph!=='fin'&&v!==P.turn?`<small>Línea de ${esc(T.n)}</small>`:'')+G(0)+tl.map((c,i)=>`<div class="k${sol&&P.c&&c.t===P.c.t&&c.a===P.c.a?' new':''}" style="background:${tint(c.y)}"><strong>${c.y}</strong><span>${esc(c.t)}<br><small>${esc(c.a)}</small></span></div>`+G(i+1)).join('');D.l.scrollTop=top;
- D.s.innerHTML=P.teams.map(t=>`<span>${esc(t.n)}: <b>${t.tl.length}/${P.goal}</b> ${tok()?coins(t.f):''}</span>`).join('');keepP()}
+ D.s.innerHTML=P.teams.map((t,i)=>`<div class="${i===v?'t':''}"><b>${esc(t.n)}</b>${t.tl.length} de ${P.goal} cartas${tok()?`<span class="n">${nf(t.f)}</span>${coins(t.f)}`:''}</div>`).join('');keepP()}
 async function load1(){ // busca una canción que se pueda reproducir
  for(let i=0;i<8;i++){const s=draw1();let id,d;try{id=await resolve(s);if(!id)continue;d=await dz('track/'+id)}catch(e){if(/conexi|responde/.test(e.message)){used.delete(key(s));throw e}continue}
   if(d.preview)return{c:{id,y:s.y,t:s.t,a:s.a},src:d.preview}}
@@ -12772,7 +12773,7 @@ function solve(){const T=P.teams[P.turn],y=P.c.y,ok=fits(T.tl,P.k,y);let w=null;
  if(ok){put(T,P.c);P.res=`${T.n} se queda la carta.`}
  else if(w!==null){put(P.teams[w],P.c);P.res=`¡${P.teams[w].n} acierta su apuesta y roba la carta!`}
  else P.res='La carta se descarta.';
- P.ok=ok;P.rival=tok();P.ph='solucion';P.got=tok()?null:false;win();beep(ok)}
+ P.ok=ok;P.rival=tok();P.ph='solucion';P.got=tok()&&ok?null:false;win();beep(ok)}
 function listen(){if(rec)return;au.pause();const r=rec=new SR();r.lang='es-ES';r.interimResults=false;r.maxAlternatives=1;note3='';
  r.onresult=e=>{P.said=e.results[0][0].transcript};
  r.onerror=e=>{note3=e.error==='not-allowed'||e.error==='service-not-allowed'?'El navegador no tiene permiso para usar el micrófono.':'No se ha entendido. Probad otra vez o decidlo al otro equipo.'};
